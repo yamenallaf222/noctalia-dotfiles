@@ -189,3 +189,36 @@ hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(noctCall .. "panel-toggle kenn/keybin
 
 hl.bind(mainMod .. " + CONTROL + Space", hl.dsp.exec_cmd(noctCall .. "panel-toggle nightwatch75/file-search:panel"))
 
+
+-----------------------------------------
+---- 60% KEYBOARD (no Fn / no arrows) ----
+-----------------------------------------
+-- The 60% needs Fn for arrows, and Fn + Super can't be pressed together.
+-- So these copy the arrow binds onto keys that need no Fn.
+-- Bound by keycode so they also work on the Arabic layout.
+local kBracketL, kBracketR = "code:34", "code:35" -- [ ]
+local kH, kJ, kK, kL = "code:43", "code:44", "code:45", "code:46"
+
+-- Workspace: SUPER + [ = previous, SUPER + ] = next (same as SUPER + Left/Right)
+hl.bind(mainMod .. " + " .. kBracketL, hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + " .. kBracketR, hl.dsp.focus({ workspace = "m+1" }))
+
+-- Move window to workspace: SUPER + SHIFT + [ = previous, ] = next (you follow it)
+hl.bind(mainMod .. " + SHIFT + " .. kBracketL, hl.dsp.window.move({ workspace = "m-1" }))
+hl.bind(mainMod .. " + SHIFT + " .. kBracketR, hl.dsp.window.move({ workspace = "m+1" }))
+
+-- Swap window with its neighbour: SUPER + SHIFT + H/J/K/L = left/down/up/right
+hl.bind(mainMod .. " + SHIFT + " .. kH, hl.dsp.window.swap({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + " .. kJ, hl.dsp.window.swap({ direction = "d" }))
+hl.bind(mainMod .. " + SHIFT + " .. kK, hl.dsp.window.swap({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + " .. kL, hl.dsp.window.swap({ direction = "r" }))
+
+-- Swap with next/previous window in the workspace: SUPER + ALT + ] / [
+hl.bind(mainMod .. " + ALT + " .. kBracketR, hl.dsp.window.swap({ next = true }))
+hl.bind(mainMod .. " + ALT + " .. kBracketL, hl.dsp.window.swap({ prev = true }))
+
+-- Change focus: SUPER + ALT + H/J/K/L = left/down/up/right (same as SUPER + CTRL + arrows)
+hl.bind(mainMod .. " + ALT + " .. kH, hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + ALT + " .. kJ, hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + ALT + " .. kK, hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + ALT + " .. kL, hl.dsp.focus({ direction = "right" }))
