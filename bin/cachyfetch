@@ -1,0 +1,171 @@
+#!/usr/bin/python3
+"""fastfetch with an animated CachyOS logo: a spinning ball of logo pieces flies in
+from the top left, hits the ground in a puff of white dust, bursts apart, and the
+pieces fly back together into the logo. Any key skips."""
+import ctypes, math, os, random, re, select, subprocess, sys, termios, time
+
+ctypes.CDLL(None).prctl(15, b"fastfetch", 0, 0, 0)   # so fastfetch skips us when finding the shell
+
+ASPECT = 2.0      # a cell is about twice as tall as it is wide
+FLY = 0.8         # seconds until the ball hits the ground
+SPREAD = 0.3      # seconds the pieces fly apart before heading home
+BACK = 0.9        # seconds one piece takes to get home
+END = FLY + SPREAD + 0.3 + BACK   # pieces head home at random within 0.3 s
+
+
+def fastfetch(*args):
+    return subprocess.run(["fastfetch", "--pipe", "false", *args],
+                          capture_output=True, text=True).stdout
+
+
+if not (sys.stdin.isatty() and sys.stdout.isatty()):
+    os.execvp("fastfetch", ["fastfetch"])
+
+# Logo -> rows of (char, ansi color code)
+rows = []
+for line in fastfetch("-l", "cachyos", "-s", "none").split("\n"):
+    row, color, pos = [], "", 0
+    for m in re.finditer(r"\x1b\[([\d;]*)m", line):
+        row += [(ch, color) for ch in line[pos:m.start()]]
+        code = m.group(1)
+        color = "" if code in ("", "0") else color if code == "1" else code
+        pos = m.end()
+    row += [(ch, color) for ch in line[pos:]]
+    rows.append(row)
+while rows and not any(ch != " " for ch, _ in rows[-1]):
+    rows.pop()
+H, W = len(rows), max(map(len, rows))
+
+# Info printed next to a blank logo of the same size; logo gets drawn on top.
+info = fastfetch("--logo-type", "data", "--logo", "\n".join([" " * W] * H))
+if not info.endswith("\n"):
+    info += "\n"
+n = info.count("\n")
+cols, lines = os.get_terminal_size()
+if n < H or lines <= n or cols < W + 4:          # no room: no animation
+    os.execvp("fastfetch", ["fastfetch"])
+
+# World units: x in cells, y in cells * ASPECT (so the ball stays round).
+BW, BH = W + 2, n                    # drawing box: logo area down to the last info line
+GROUND = (H - 1) * ASPECT            # the logo's bottom row
+BALL = 9.0                           # ball radius
+START = (0.0, -3 * ASPECT)           # ball centre at the start: top left corner
+HIT = ((W - 1) / 2, GROUND - BALL)   # ball centre when it touches the ground
+SPIN = 3 * math.pi                   # how far the ball turns on the way down
+CT, ST = math.cos(.4), math.sin(.4)  # its spin axis leans toward the viewer
+LX, LY, LZ = -.45, -.55, -.7         # light from the top left front
+
+
+def spun(b, ca, sa):
+    """Point b of the ball, turned by an angle (its cos, sin) about the tilted axis."""
+    x, z = b[0] * ca - b[2] * sa, b[0] * sa + b[2] * ca
+    return x, b[1] * CT - z * ST, b[1] * ST + z * CT
+
+
+def path(u):
+    """Ball centre: u = 0 at the start, 1 at the hit."""
+    return START[0] + (HIT[0] - START[0]) * u, START[1] + (HIT[1] - START[1]) * u
+
+
+def ease(v):
+    """Fast start, soft landing."""
+    v = min(max(v, 0), 1)
+    return 1 - (1 - v) ** 3
+
+
+# Each char: a spot on the ball, where that spot is at the hit, and how far the burst throws it.
+parts = []
+ca, sa = math.cos(SPIN), math.sin(SPIN)
+for r, row in enumerate(rows):
+    for c, (ch, color) in enumerate(row):
+        if ch != " ":
+            g = [random.gauss(0, 1) for _ in range(3)]
+            m = BALL * random.uniform(.85, 1) / math.sqrt(sum(v * v for v in g))
+            b = [v * m for v in g]
+            x, y, z = spun(b, ca, sa)
+            dx, dy = x, -abs(y) - .3 * BALL           # up and out, never into the ground
+            k = random.uniform(8, 22) / math.sqrt(dx * dx + dy * dy + z * z)
+            parts.append((ch, color, c, r * ASPECT, b, (HIT[0] + x, HIT[1] + y, z),
+                          (dx * k, dy * k, z * k), FLY + SPREAD + random.uniform(0, .3)))
+
+# Dust: a low dome that billows out along the ground.
+dust = []
+for _ in range(120):
+    a = random.random() * 1.35                        # angle above the ground
+    s = random.uniform(.15, 1) * 24
+    dust.append((HIT[0] + random.uniform(-2, 2), random.choice((-1, 1)) * math.cos(a) * s,
+                 -math.sin(a) * s * .7, random.uniform(.45, .9)))
+
+TRAIL = ("\x1b[1;97m*", "\x1b[0;97m+", "\x1b[0;90m:", "\x1b[2;90m.")
+PUFF = ("\x1b[1;97m*", "\x1b[1;97m:", "\x1b[0;37m:", "\x1b[0;37m.", "\x1b[0;90m.", "\x1b[2;90m.")
+
+
+def frame(t):
+    """Draw the scene t seconds in; t >= END is the logo at rest."""
+    zbuf, cell = [math.inf] * (BW * BH), [" "] * (BW * BH)
+
+    def put(x, y, z, glyph):
+        i, j = round(x), round(y / ASPECT)
+        if 0 <= i < BW and 0 <= j < BH and z < zbuf[q := j * BW + i]:
+            zbuf[q], cell[q] = z, glyph
+
+    since = t - FLY                                   # time since the hit
+    u = min(t / FLY, 1) ** 1.7                        # speeds up on the way down
+    fade = max(since, 0) / .25                        # smoke trail, gone 0.25 s after the hit
+    for s in range(9, 32):
+        tier = (s - 9) / 23 + fade
+        if tier < 1:
+            x, y = path(u - s * .022)
+            put(x + math.sin(s - 30 * t) * .6, y, 1e6, TRAIL[int(tier * 4)])
+
+    if since < 0:                                     # flying: a lit, spinning ball
+        cx, cy = path(u)
+        ca, sa = math.cos(SPIN * t / FLY), math.sin(SPIN * t / FLY)
+        for ch, color, hx, hy, b, p0, burst, home in parts:
+            x, y, z = spun(b, ca, sa)
+            lit = (x * LX + y * LY + z * LZ) / BALL
+            style = ("1;97" if lit > .75 else f"1;{color}" if lit > .25 else
+                     f"0;{color}" if lit > -.2 else f"2;{color}")
+            put(cx + x, cy + y, z, f"\x1b[{style}m{ch}")
+    else:                                             # burst, then each piece flies home
+        g = 1 - math.exp(-since / .15)                # the burst slows down
+        for ch, color, hx, hy, b, p0, burst, home in parts:
+            e = ease((t - home) / BACK)
+            x, y, z = (p + v * g for p, v in zip(p0, burst))
+            x, y, z = x + (hx - x) * e, y + (hy - y) * e, z * (1 - e)
+            d = z / 15                                # near = bright, far = faint
+            style = ("1;97" if since < .06 or d < -.75 else f"1;{color}" if d < .25 else
+                     f"0;{color}" if d < .7 else f"2;{color}")
+            put(x, y, z, f"\x1b[{style}m{ch}")
+        g = 1 - math.exp(-since / .2)
+        for x0, dx, dy, life in dust:
+            if since < life:                          # drifts up as it fades
+                put(x0 + dx * g, GROUND + dy * g - 8 * since, -1e6, PUFF[int(since / life * 6)])
+
+    out = [f"\x1b[{n}F"]                          # up to the first row
+    for r in range(BH):
+        out += cell[r * BW:(r + 1) * BW]
+        out.append("\x1b[0m\x1b[1E")
+    sys.stdout.write("".join(out))
+    sys.stdout.flush()
+
+
+fd = sys.stdin.fileno()
+old = termios.tcgetattr(fd)
+new = termios.tcgetattr(fd)
+new[3] &= ~(termios.ECHO | termios.ICANON)        # typed keys stay queued for the shell
+termios.tcsetattr(fd, termios.TCSANOW, new)
+sys.stdout.write("\x1b[?25l\x1b[?7l" + info)      # hide cursor, no line wrap
+try:
+    t0 = time.monotonic()
+    while (t := time.monotonic() - t0) < END:
+        frame(t)
+        if select.select([sys.stdin], [], [], 1 / 60)[0]:
+            break                                 # key pressed: skip
+except KeyboardInterrupt:
+    pass
+finally:
+    frame(END)                                    # at rest
+    sys.stdout.write("\x1b[?7h\x1b[?25h")
+    sys.stdout.flush()
+    termios.tcsetattr(fd, termios.TCSADRAIN, old)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Link this repo's folders into place (~/.config, ~/.local/state). Existing folders are backed up first.
+# Link this repo's folders/files into place (~/.config, ~/.local/state). Existing folders are backed up first.
 # Usage: ./install.sh   (safe to run again)
 set -euo pipefail
 
@@ -10,6 +10,9 @@ links=(
     "hypr:$HOME/.config/hypr"
     "noctalia:$HOME/.config/noctalia"
     "noctalia-state:$HOME/.local/state/noctalia"   # Super+Z settings (settings.toml)
+    "fish:$HOME/.config/fish"
+    "kitty:$HOME/.config/kitty"
+    "bin/cachyfetch:$HOME/.local/bin/cachyfetch"   # animated logo, fish greeting
 )
 for pair in "${links[@]}"; do
     name="${pair%%:*}"

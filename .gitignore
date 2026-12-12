@@ -1,2 +1,3 @@
 *.bak
 hypr/hyprmoncfg-monitors.lua
+fish/fish_variables
