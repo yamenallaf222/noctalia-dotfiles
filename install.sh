@@ -13,6 +13,7 @@ links=(
     "fish:$HOME/.config/fish"
     "kitty:$HOME/.config/kitty"
     "bin/cachyfetch:$HOME/.local/bin/cachyfetch"   # animated logo, fish greeting
+    "bin/keyring-unlock:$HOME/.local/bin/keyring-unlock"   # pop the keyring unlock window by hand
 )
 for pair in "${links[@]}"; do
     name="${pair%%:*}"

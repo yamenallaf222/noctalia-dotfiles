@@ -1,0 +1,15 @@
+#!/usr/bin/python3
+# Pop the GNOME Keyring unlock window for the default keyring (when it did not show at login).
+import subprocess, time
+# The login prompt often gets stuck unseen and blocks every later prompt: restart the prompter (D-Bus starts it again).
+subprocess.run(['pkill', '-x', 'gcr-prompter'])
+time.sleep(0.5)
+import gi
+gi.require_version('Secret', '1')
+from gi.repository import Secret
+svc = Secret.Service.get_sync(Secret.ServiceFlags.LOAD_COLLECTIONS)
+col = Secret.Collection.for_alias_sync(svc, 'default', Secret.CollectionFlags.NONE)
+if not col.get_locked():
+    print('Keyring already unlocked'); raise SystemExit
+n, _ = svc.unlock_sync([col])
+print('Unlocked' if n else 'Not unlocked (cancelled?)')
