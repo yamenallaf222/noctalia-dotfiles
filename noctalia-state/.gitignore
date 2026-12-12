@@ -1,0 +1,6 @@
+# Only the settings are shared; clipboard, notifications, caches stay local.
+*
+!.gitignore
+!settings.toml
+!state.toml
+!.setup-complete

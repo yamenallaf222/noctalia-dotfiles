@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
-# Link this repo's configs into ~/.config. Existing folders are backed up first.
+# Link this repo's folders into place (~/.config, ~/.local/state). Existing folders are backed up first.
 # Usage: ./install.sh   (safe to run again)
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$HOME/.config"
 
-for name in hypr noctalia; do
-    target="$HOME/.config/$name"
+# repo folder -> real location. Wrong links and real folders are backed up, then linked.
+links=(
+    "hypr:$HOME/.config/hypr"
+    "noctalia:$HOME/.config/noctalia"
+    "noctalia-state:$HOME/.local/state/noctalia"   # Super+Z settings (settings.toml)
+)
+for pair in "${links[@]}"; do
+    name="${pair%%:*}"
+    target="${pair#*:}"
+    mkdir -p "$(dirname "$target")"
     if [ "$(readlink -f "$target")" = "$repo/$name" ]; then
         echo "ok      $target"
         continue
