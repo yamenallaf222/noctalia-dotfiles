@@ -122,6 +122,9 @@ hl.layer_rule({
     namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$",
   },
   no_anim = true,
+  -- Blur skips pixels at or below this alpha. The bar's background opacity
+  -- (Noctalia: Bar > background opacity) must be ABOVE this, or the bar gets
+  -- no blur at all (0.1 bar + 0.5 here = no blur). Lower this for a clearer bar.
   ignore_alpha = 0.5,
   blur = true,
   blur_popups = true,
