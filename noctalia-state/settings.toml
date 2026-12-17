@@ -188,16 +188,19 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-73kp79.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
 
 [wallpaper.last]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-73kp79.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-73kp79.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-73xqvv.jpg"
+
+[wallpaper.monitors.eDP-1]
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
 
 [wallpaper.monitors.eDP-2]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-k9yz97.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
 
 [[wallpaper.favorite]]
 palette_source = "wallpaper"
