@@ -40,13 +40,43 @@ widget_order = [
     "lockscreen-login-box@HDMI-A-1",
     "lockscreen-login-box@eDP-2",
     "lockscreen-login-box@FALLBACK",
-    "lockscreen-login-box@eDP-1"
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@DP-2"
 ]
 
     [lockscreen_widgets.grid]
     cell_size = 16
     major_interval = 4
     visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "DP-2"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
 
     [lockscreen_widgets.widget."lockscreen-login-box@FALLBACK"]
     box_height = 196.0
@@ -173,9 +203,6 @@ enabled = [ "kenn/keybind-cheatsheet", "nightwatch75/file-search" ]
 [shell]
 telemetry_enabled = true
 
-    [shell.launcher]
-    app_grid = true
-
     [shell.window_switcher]
     current_workspace_only = true
     mru = true
@@ -188,10 +215,13 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-oxjok7.jpg"
 
 [wallpaper.last]
-path = "/home/yamen/Pictures/Wallpapers/wallhaven-1qqwq3.jpg"
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-oxjok7.jpg"
+
+[wallpaper.monitors.DP-2]
+path = "/home/yamen/Pictures/Wallpapers/wallhaven-oxjok7.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
 path = "/home/yamen/Pictures/Wallpapers/wallhaven-73xqvv.jpg"
