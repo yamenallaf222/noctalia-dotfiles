@@ -1,3 +1,4 @@
 *.bak
 hypr/hyprmoncfg-monitors.lua
 fish/fish_variables
+kitty/themes/noctalia.conf

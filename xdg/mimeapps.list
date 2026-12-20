@@ -1,8 +1,13 @@
 [Added Associations]
+video/matroska=vlc.desktop;org.kde.kdenlive.desktop;
+video/mp4=vlc.desktop;org.kde.kdenlive.desktop;
 
 [Default Applications]
 inode/directory=org.kde.dolphin.desktop;
 text/plain=org.gnome.TextEditor.desktop;
+video/matroska=vlc.desktop;
+video/mp4=vlc.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/http=google-chrome.desktop;
 x-scheme-handler/https=google-chrome.desktop;
 text/html=google-chrome.desktop;
