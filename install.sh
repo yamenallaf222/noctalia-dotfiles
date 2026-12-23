@@ -12,7 +12,7 @@ links=(
     "noctalia-state:$HOME/.local/state/noctalia"   # Super+Z settings (settings.toml)
     "fish:$HOME/.config/fish"
     "kitty:$HOME/.config/kitty"
-    "uwsm/env:$HOME/.config/uwsm/env"               # UWSM session env (BROWSER, TERM, QT, cursors)
+    "uwsm/env:$HOME/.config/uwsm/env"               # UWSM session env (BROWSER, TERM, QT)
     "xdg/mimeapps.list:$HOME/.config/mimeapps.list" # default apps (Chrome for links, Dolphin, etc.)
     "bin/cachyfetch:$HOME/.local/bin/cachyfetch"   # animated logo, fish greeting
     "bin/keyring-unlock:$HOME/.local/bin/keyring-unlock"   # pop the keyring unlock window by hand
